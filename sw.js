@@ -1,4 +1,4 @@
-const CACHE='docregistry-v6-6';
+const CACHE='docregistry-v6-10';
 const FONT_CACHE='docregistry-fonts-v1';
 const FONT_CSS='https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Kantumruy+Pro:wght@400..700&display=swap';
 const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
@@ -8,17 +8,22 @@ async function fetchFont(url){
   const request=new Request(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer'});
   const hit=await cache.match(request);if(hit)return hit;
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);
-  try{const response=await fetch(request,{signal:controller.signal});if(!response.ok)throw Error('Font request failed: '+response.status);await cache.put(request,response.clone());return response;}finally{clearTimeout(timer)}
+  try{const response=await fetch(request,{signal:controller.signal});if(!response.ok)throw Error('Font request failed: '+response.status);try{await cache.put(request,response.clone())}catch(err){console.warn('Font cache write:',err)}return response;}finally{clearTimeout(timer)}
 }
-async function warmFonts(){
+let warming=null;
+function warmFonts(){
+  if(!warming)warming=warmFontAssets().finally(()=>{warming=null});
+  return warming;
+}
+async function warmFontAssets(){
   const css=await fetchFont(FONT_CSS);const source=await css.text();
   const urls=[...new Set([...source.matchAll(/url\(\s*['"]?(https:\/\/fonts\.gstatic\.com\/[^)'"\s]+)['"]?\s*\)/g)].map(m=>m[1]))];
   if(!urls.length)throw Error('No downloadable font URLs');
-  await Promise.all(urls.map(fetchFont));
+  const results=await Promise.allSettled(urls.map(fetchFont));
+  if(results.some(r=>r.status==='rejected'))throw Error('Some font assets are not cached; will retry when online');
 }
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);await c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));
-  try{await warmFonts()}catch(err){console.warn('Optional offline fonts:',err)}
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
