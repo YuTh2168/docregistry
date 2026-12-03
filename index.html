@@ -256,7 +256,7 @@ body #annual-report,body.light #annual-report{--report-in:var(--direction-in);--
 .activity-current-dot{background:var(--month-highlight);border-color:var(--accent)}
 .report-mode button[aria-pressed=true]{background:var(--surface2);border-color:var(--accent);color:var(--accent)}
 
-/* v9.0.20 — premium compact dashboard and optional motion */
+/* v9.0.21 — premium compact dashboard and optional motion */
 body{--dash-open:#67d7c4;--dash-total:#b4a0f5;--tile-in-bg:#45351c;--tile-out-bg:#253b62;--tile-open-bg:#203e3b;--tile-total-bg:#382d50}
 body.light{--dash-open:#087d70;--dash-total:#7152bd;--tile-in-bg:#fff2d8;--tile-out-bg:#e8efff;--tile-open-bg:#e1f5f0;--tile-total-bg:#f1eafa}
 .dash-overview .dash-hero{isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#142b80,#304ca2);border:1px solid #344e9d;border-inline-start:3px solid #c7a45b;border-radius:16px;padding:20px 22px;gap:16px;color:#fff;margin-bottom:12px;box-shadow:0 5px 18px #13258616}
@@ -278,4 +278,39 @@ body[data-sync-visual=running] #cloud-state::before{content:'';display:inline-bl
 body.office-motion-off *,body.office-motion-off *::before,body.office-motion-off *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><header><div class="brandline"><div class="brandmark" aria-hidden="true"><img class="party-emblem" src="./party-logo.png" alt="" width="768" height="768"></div><div><div class="eyebrow">OFFICE WORKSPACE · V9.0.20</div><h1>បញ្ជីចេញ-ចូល</h1><div class="header-party">គណបក្សកម្ពុជារុងរឿង</div></div></div><div class="header-right"><button class="iconbutton office-collapse" onclick="officePref('sidebar',!officeUI.sidebar)" aria-label="Toggle sidebar" title="Toggle sidebar">☰</button><button class="iconbutton office-search" onclick="officeGlobalSearch()" aria-label="Global search" title="Search (Ctrl+K)">⌕</button><span class="local"><span class="dot"></span> <span id="cloud-status" role="status">Local storage</span></span><button class="iconbutton" onclick="theme()" aria-label="Light / Dark" title="Light / Dark">◐</button></div></header><div id="office-update" class="office-update no-print" hidden><span>មានកំណែថ្មី · Update available</span><button onclick="reloadOffice()">Reload</button></div><div id="notice" role="status"></div><main id="main">Loading local database...</main><input type="file" id="picker" hidden style="display:none"><nav id="nav" aria-label="Navigation"></nav><script src="cloud.js"></script><script src="office.js"></script><script src="app.js"></script></body></html>
+
+/* v9.0.21 — finite motion, lightweight effects, touch and keyboard friendly. */
+.motion-gold-sweep{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;background:linear-gradient(110deg,transparent 36%,#f5d38b20 49%,transparent 61%);transform:translateX(-110%)}
+.dash-overview .dash-hero{background:linear-gradient(118deg,#142b80 0%,#304ca2 43%,#243d91 66%,#142b80 100%);background-size:220% 100%;background-position:0 50%}
+@keyframes motion21Gradient{0%,100%{background-position:0 50%}55%{background-position:100% 50%}}
+@keyframes motion21Float{0%,100%{transform:translate(0,0)}50%{transform:translate(-18px,12px) scale(1.06)}}
+@keyframes motion21Sweep{0%,18%{opacity:0;transform:translateX(-110%)}28%{opacity:1}65%{opacity:1;transform:translateX(110%)}78%,100%{opacity:0;transform:translateX(110%)}}
+body:not(.office-motion-off) .motion-dashboard .dash-hero{animation:motion21Gradient 4.5s ease-in-out 1}
+body:not(.office-motion-off) .motion-dashboard .dash-hero::after{animation:motion21Float 4.5s ease-in-out 1}
+body:not(.office-motion-off) .motion-dashboard .motion-gold-sweep{animation:motion21Sweep 4.5s ease-in-out 1}
+.dash-grid .dash-tile{position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+body:not(.office-motion-off) .motion-dashboard .dash-tile{animation-fill-mode:backwards}
+.dash-grid .tileicon{transition:transform .22s ease}.dash-grid .dash-tile::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:var(--tile-color);transform:scaleX(0);transform-origin:center;transition:transform .22s ease;pointer-events:none}
+@media(hover:hover) and (pointer:fine){body:not(.office-motion-off) .dash-grid .dash-tile:hover{transform:translateY(-3px);box-shadow:0 7px 20px #142b801c;border-color:var(--tile-color)}body:not(.office-motion-off) .dash-grid .dash-tile:hover::after{transform:scaleX(1)}body:not(.office-motion-off) .dash-grid .dash-tile:hover .tileicon{transform:rotate(-7deg) scale(1.06)}}
+body:not(.office-motion-off) .dash-grid .dash-clickable:active .tileicon{transform:scale(.9)}
+@keyframes motion21Reveal{from{opacity:.78;translate:0 8px}to{opacity:1;translate:0 0}}
+body:not(.office-motion-off) .motion21-reveal{animation:motion21Reveal .32s ease-out}
+/* Whole month is a touch/keyboard target; counts stay accessible even with animation off. */
+.activity-chart button.activity-month{display:flex;justify-content:center;align-items:stretch;gap:0;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:7px 7px 0 0;background:transparent;box-shadow:none;color:var(--text);font-weight:inherit;line-height:inherit;transform:none}
+.activity-chart button.activity-month.is-current{background:var(--month-highlight)}
+.activity-chart button.activity-month[aria-pressed=true],.activity-chart button.activity-month:focus-visible{background:var(--surface2);outline:1px solid var(--accent);outline-offset:-1px;z-index:1}
+@media(hover:hover){.activity-chart button.activity-month:hover{background:var(--surface2)}}
+body:not(.office-motion-off) .activity-chart button.activity-month[aria-pressed=true] .activity-bar{filter:saturate(1.2);box-shadow:0 0 0 1px var(--series)}
+.motion-chart-info{margin-top:10px;padding:7px 10px;border-radius:8px;background:var(--surface2);font-size:12px;color:var(--muted);min-height:35px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#nav .motion21-menu-indicator{position:absolute;display:block;pointer-events:none;z-index:0;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
+#nav.motion21-menu-ready>button{position:relative;z-index:1}#nav.motion21-menu-ready>button.active{background:transparent}
+@keyframes motion21MenuSlide{from{transform:translate(var(--menu-dx),var(--menu-dy))}to{transform:translate(0,0)}}
+body:not(.office-motion-off) #nav .motion21-menu-move{animation:motion21MenuSlide .23s cubic-bezier(.2,.8,.2,1)}
+@keyframes motion21Logo{from{opacity:.45;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
+body:not(.office-motion-off) .motion21-logo{animation:motion21Logo .48s ease-out}
+button.motion21-ripple-host{position:relative;overflow:hidden}button .motion21-ripple{position:absolute;display:block!important;pointer-events:none;z-index:1;background:currentColor;opacity:0;border-radius:50%;transform:scale(0);animation:motion21Ripple .42s ease-out;max-width:none!important;max-height:none!important}
+@keyframes motion21Ripple{0%{opacity:.13;transform:scale(0)}100%{opacity:0;transform:scale(1)}}
+@media(max-width:799px){body:not(.office-motion-off) .motion-dashboard .dash-hero,body:not(.office-motion-off) .motion-dashboard .dash-hero::after,body:not(.office-motion-off) .motion-dashboard .motion-gold-sweep{animation-duration:3s}.motion-chart-info{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.dash-grid .dash-tile:hover,.dash-grid .tileicon{transform:none!important}.motion21-reveal{opacity:1!important;translate:none!important}}
+
+</style></head><body><header><div class="brandline"><div class="brandmark" aria-hidden="true"><img class="party-emblem" src="./party-logo.png" alt="" width="768" height="768"></div><div><div class="eyebrow">OFFICE WORKSPACE · V9.0.21</div><h1>បញ្ជីចេញ-ចូល</h1><div class="header-party">គណបក្សកម្ពុជារុងរឿង</div></div></div><div class="header-right"><button class="iconbutton office-collapse" onclick="officePref('sidebar',!officeUI.sidebar)" aria-label="Toggle sidebar" title="Toggle sidebar">☰</button><button class="iconbutton office-search" onclick="officeGlobalSearch()" aria-label="Global search" title="Search (Ctrl+K)">⌕</button><span class="local"><span class="dot"></span> <span id="cloud-status" role="status">Local storage</span></span><button class="iconbutton" onclick="theme()" aria-label="Light / Dark" title="Light / Dark">◐</button></div></header><div id="office-update" class="office-update no-print" hidden><span>មានកំណែថ្មី · Update available</span><button onclick="reloadOffice()">Reload</button></div><div id="notice" role="status"></div><main id="main">Loading local database...</main><input type="file" id="picker" hidden style="display:none"><nav id="nav" aria-label="Navigation"></nav><script src="cloud.js"></script><script src="office.js"></script><script src="app.js"></script></body></html>

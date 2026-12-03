@@ -1,12 +1,12 @@
 /* v9.0 office tools. Existing registry and attachment stores remain intact. */
-const OFFICE_VERSION='9.0.20';
+const OFFICE_VERSION='9.0.21';
 const tr=(kh,en)=>t(kh,en);
 const officeKey='docregistry-office-ui-v1';
 let officeUI={compact:false,sidebar:false,font:100,autoLock:0,motion:true};
 try{Object.assign(officeUI,JSON.parse(localStorage.getItem(officeKey)||'{}'))}catch{}
 let officeCalendar=todayPlaceholder(), officeDay='',draftQueue=Promise.resolve(),draftTimer=null,draftDirty=false,draftEpoch=0,draftReady=false,officeLastActive=Date.now();
 function todayPlaceholder(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
-function applyOfficeUI(){document.body.classList.toggle('office-motion-off',officeUI.motion===false);if(officeUI.motion===false)officeMotionFinish();document.body.classList.toggle('office-compact',!!officeUI.compact);document.body.classList.toggle('office-collapsed',!!officeUI.sidebar);document.body.style.setProperty('--office-font',String([90,100,110,120].includes(Number(officeUI.font))?Number(officeUI.font)/100:1));}
+function applyOfficeUI(){document.body.classList.toggle('office-motion-off',officeUI.motion===false);motion21Preferences();if(officeUI.motion===false)officeMotionFinish();document.body.classList.toggle('office-compact',!!officeUI.compact);document.body.classList.toggle('office-collapsed',!!officeUI.sidebar);document.body.style.setProperty('--office-font',String([90,100,110,120].includes(Number(officeUI.font))?Number(officeUI.font)/100:1));}
 function officePref(k,v){officeUI[k]=v;localStorage.setItem(officeKey,JSON.stringify(officeUI));applyOfficeUI()}
 function officeData(reg=db){return reg.office&&typeof reg.office==='object'&&!Array.isArray(reg.office)?reg.office:{}}
 function officeCategories(reg=db){const custom=officeData(reg).categories;if(Array.isArray(custom))return custom.filter(x=>x&&typeof x.id==='string'&&x.id&&typeof x.kh==='string'&&typeof x.en==='string');return metaChoices.category.filter(x=>x[0]).map(([id,kh,en])=>({id,kh,en,hidden:false}))}
@@ -103,7 +103,7 @@ let initialController=null, updateAvailable=false;
 function showUpdate(){updateAvailable=true;const el=$('office-update');if(el)el.hidden=false}
 async function checkOfficeUpdate(){if(!('serviceWorker' in navigator))return officeNotice(tr('មិនគាំទ្រ Service Worker','Service worker unavailable'));try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw Error('No registration');await r.update();if(r.waiting)showUpdate();officeNotice(updateAvailable?tr('មានកំណែថ្មី','Update available'):tr('បានពិនិត្យកំណែ','Update check requested'))}catch(e){officeNotice(e.message)}}
 function reloadOffice(){if(busy||page==='edit'||document.querySelector('dialog[open]'))return officeNotice(tr('សូម Save និងបិទ Form ជាមុន','Save and close the form first'));location.reload()}
-function initOffice(){applyOfficeUI();initOfficeMotion();initialController=navigator.serviceWorker?.controller;document.addEventListener('input',e=>{if(page==='edit'&&draftIds.includes(e.target.id))queueDraft()});document.addEventListener('change',e=>{if(page==='edit'&&draftIds.includes(e.target.id))queueDraft(true)});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&page==='edit'&&draftDirty)queueDraft(true)});for(const e of ['pointerdown','keydown','input'])document.addEventListener(e,()=>officeLastActive=Date.now(),{passive:true});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!screenLocked){e.preventDefault();officeGlobalSearch()}});setInterval(()=>{const mins=Number(officeUI.autoLock);if(mins>0&&lockConfig&&!screenLocked&&!busy&&!document.querySelector('dialog[open]')&&Date.now()-officeLastActive>mins*60000)lockNow()},15000);navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(initialController&&navigator.serviceWorker.controller!==initialController)showUpdate();initialController=navigator.serviceWorker.controller});}
+function initOffice(){applyOfficeUI();initOfficeMotion();initMotion21();initialController=navigator.serviceWorker?.controller;document.addEventListener('input',e=>{if(page==='edit'&&draftIds.includes(e.target.id))queueDraft()});document.addEventListener('change',e=>{if(page==='edit'&&draftIds.includes(e.target.id))queueDraft(true)});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&page==='edit'&&draftDirty)queueDraft(true)});for(const e of ['pointerdown','keydown','input'])document.addEventListener(e,()=>officeLastActive=Date.now(),{passive:true});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!screenLocked){e.preventDefault();officeGlobalSearch()}});setInterval(()=>{const mins=Number(officeUI.autoLock);if(mins>0&&lockConfig&&!screenLocked&&!busy&&!document.querySelector('dialog[open]')&&Date.now()-officeLastActive>mins*60000)lockNow()},15000);navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(initialController&&navigator.serviceWorker.controller!==initialController)showUpdate();initialController=navigator.serviceWorker.controller});}
 function officePagination(rows){if(typeof event!=='undefined'&&event?.target&&(event.target.id==='search'||event.target.id?.startsWith('filter-')))officePage=1;const n=Number(officeUI.pageSize)||0;if(!n)return groupedCards(rows);const max=Math.max(1,Math.ceil(rows.length/n));officePage=Math.max(1,Math.min(max,officePage));return groupedCards(sortedReportRows(rows).slice((officePage-1)*n,officePage*n))+`<div class="actions office-pager">${btn('‹','officePage--;filter()')}<span>${officePage} / ${max}</span>${btn('›','officePage++;filter()')}</div>`}
 let officePage=1;
 function officePageSize(n){officePage=1;officePref('pageSize',Number(n));filter()}
@@ -113,7 +113,7 @@ async function officeDiagnostics(){if(busy||screenLocked)return;busy=true;const 
 
 function officePeriodLabel(){if(page==='reports')return reportPeriod==='rolling'?tr('១២ ខែចុងក្រោយ','Last 12 months'):tr('ឆ្នាំ ','Year ')+reportPeriod;const st=periodState[page]||{};return [page==='IN'?tr('លិខិតចូល','Incoming'):page==='OUT'?tr('លិខិតចេញ','Outgoing'):tr('លិខិតទាំងអស់','All directions'),st.year||tr('ឆ្នាំទាំងអស់','All years'),st.month?monthName(st.month):tr('ខែទាំងអស់','All months'),st.from||st.to?`${st.from||'…'} – ${st.to||'…'}`:'',st.status?statusLabel(st.status):'',st.category?officeCategoryOptions(st.category,true).find(x=>x[0]===st.category)?.[1]:'',st.query,st.org].filter(Boolean).join(' · ')}
 
-// v9.0.20 — presentation only. No cloud or registry writes.
+// v9.0.21 — presentation only. No cloud or registry writes.
 let officeMotionKey=null,officeMotionCalendar=null,officeMotionBack=false,officeMotionFrame=0,officeMotionNumbers=[],officeThemeTimer=0;
 const officeReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 function officeMotionAllowed(){return officeUI.motion!==false&&!officeReducedMotion.matches;}
@@ -134,3 +134,59 @@ function officeMotionRender(){
 function officeMotionTheme(){if(!officeMotionAllowed())return;document.body.classList.add('motion-theme');clearTimeout(officeThemeTimer);officeThemeTimer=setTimeout(()=>document.body.classList.remove('motion-theme'),280);}
 function officeMotionSuccess(){const n=$('notice');if(!n)return;n.classList.remove('motion-saved');void n.offsetWidth;n.classList.add('motion-saved');}
 function initOfficeMotion(){const status=$('cloud-status');if(status){const update=()=>{const text=status.textContent;document.body.dataset.syncVisual=(text==='កំពុង Sync…'||text==='Synchronizing…')?'running':status.dataset.tone==='ok'?'ok':'';};new MutationObserver(update).observe(status,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['data-tone']});update();}const notice=$('notice');if(notice)new MutationObserver(()=>{if(![tr('បានរក្សាទុកលិខិត','Document saved'),tr('បានរក្សាទុក','Saved'),tr('បានភ្ជាប់ឯកសារ','Files attached')].includes(notice.textContent))notice.classList.remove('motion-saved');}).observe(notice,{childList:true,characterData:true,subtree:true});officeReducedMotion.addEventListener?.('change',()=>{if(!officeMotionAllowed())officeMotionFinish()});window.addEventListener('beforeprint',officeMotionFinish);}
+
+
+/* v9.0.21: view-only enhancements, no registry/cloud writes. */
+let motion21NavPrevious=null,motion21NavKey='',motion21Observer=null,motion21First=true,motion21Page='',motion21ResizeFrame=0;
+function motion21Preferences(){
+ if(!officeMotionAllowed()){
+  motion21Observer?.disconnect();motion21Observer=null;
+  document.querySelectorAll('.motion21-reveal,.motion21-menu-move,.motion21-logo').forEach(el=>el.classList.remove('motion21-reveal','motion21-menu-move','motion21-logo'));
+  document.querySelectorAll('.motion21-ripple').forEach(el=>el.remove());
+ }
+}
+function motion21NavRect(){const nav=$('nav'),active=nav?.querySelector('button.active');if(!active)return null;const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();return {x:a.left-n.left+nav.scrollLeft-nav.clientLeft,y:a.top-n.top+nav.scrollTop-nav.clientTop,w:a.width,h:a.height};}
+function motion21BeforeRender(){motion21NavPrevious=motion21NavRect();motion21Observer?.disconnect();motion21Observer=null;}
+function motion21Menu(animate=false){
+ const nav=$('nav'),active=nav?.querySelector('button.active'),r=motion21NavRect();if(!nav||!active||!r||!r.w||!r.h)return;
+ let indicator=nav.querySelector('.motion21-menu-indicator');if(!indicator){indicator=document.createElement('span');indicator.className='motion21-menu-indicator';indicator.setAttribute('aria-hidden','true');nav.prepend(indicator);}
+ indicator.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+ indicator.classList.remove('motion21-menu-move');const previous=motion21NavPrevious;
+ if(animate&&previous&&officeMotionAllowed()){indicator.style.setProperty('--menu-dx',`${previous.x-r.x}px`);indicator.style.setProperty('--menu-dy',`${previous.y-r.y}px`);indicator.classList.add('motion21-menu-move');}
+ nav.classList.add('motion21-menu-ready');
+}
+function motion21AfterRender(){
+ const nav=$('nav'),key=nav?.querySelector('button.active')?.getAttribute('onclick')||'';
+ if(screenLocked){motion21Page='locked';motion21NavKey='';return;}
+ motion21Menu(!!motion21NavKey&&key!==motion21NavKey);motion21NavKey=key;
+ const entering=page!==motion21Page;motion21Page=page;
+ if(motion21First){motion21First=false;if(officeMotionAllowed()){for(const el of document.querySelectorAll('header .brandmark,#nav .brandmark')){el.classList.add('motion21-logo');el.addEventListener('animationend',()=>el.classList.remove('motion21-logo'),{once:true});}}}
+ if(!entering||page!=='home'||!officeMotionAllowed()||$('main').classList.contains('motion-back')||!('IntersectionObserver' in window))return;
+ // Never hide content while waiting for the observer. Animate only below-fold sections on first intersection.
+ motion21Observer=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;motion21Observer?.unobserve(e.target);if(!officeMotionAllowed())continue;e.target.classList.add('motion21-reveal');e.target.addEventListener('animationend',()=>e.target.classList.remove('motion21-reveal'),{once:true});}},{threshold:0.08});
+ for(const el of document.querySelectorAll('.dash-layout,.agenda-home,#registry-section'))if(el.getBoundingClientRect().top>window.innerHeight-32)motion21Observer.observe(el);
+}
+function motion21ChartShow(button){const out=$('motion-chart-info');if(out&&button&&button.dataset.chartInfo&&out.textContent!==button.dataset.chartInfo)out.textContent=button.dataset.chartInfo;}
+function motion21ChartReset(){const out=$('motion-chart-info');if(!out)return;const chosen=document.querySelector('.activity-month[aria-pressed=true]');if(chosen)motion21ChartShow(chosen);else out.textContent=out.dataset.default;}
+function motion21Ripple(button,x,y){
+ if(!officeMotionAllowed()||button.disabled||button.matches('.activity-month')||button.closest('.viewer-stage'))return;
+ const style=getComputedStyle(button);if(style.position!=='static'&&style.position!=='relative')return;
+ const r=button.getBoundingClientRect();if(!r.width||!r.height)return;
+ button.classList.add('motion21-ripple-host');button.querySelectorAll(':scope > .motion21-ripple').forEach(el=>el.remove());
+ const dot=document.createElement('span'),size=Math.max(r.width,r.height)*2;dot.className='motion21-ripple';dot.setAttribute('aria-hidden','true');dot.style.cssText=`width:${size}px;height:${size}px;left:${x-r.left-size/2}px;top:${y-r.top-size/2}px`;button.append(dot);dot.addEventListener('animationend',()=>dot.remove(),{once:true});setTimeout(()=>dot.remove(),600);
+}
+function initMotion21(){
+ const target=e=>e.target instanceof Element?e.target.closest('.activity-month[data-motion-month]'):null;
+ document.addEventListener('pointerover',e=>{const b=target(e);if(b&&e.pointerType!=='touch')motion21ChartShow(b);});
+ document.addEventListener('pointerout',e=>{const b=target(e);if(b&&!b.contains(e.relatedTarget)&&e.pointerType!=='touch')motion21ChartReset();});
+ document.addEventListener('focusin',e=>{const b=target(e);if(b)motion21ChartShow(b);});
+ document.addEventListener('focusout',e=>{if(target(e))motion21ChartReset();});
+ document.addEventListener('click',e=>{const b=target(e);if(b){const selected=b.getAttribute('aria-pressed')==='true';document.querySelectorAll('.activity-month[aria-pressed=true]').forEach(el=>el.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(!selected));if(selected)motion21ChartReset();else motion21ChartShow(b);}},true);
+ document.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||!(e.target instanceof Element))return;const b=e.target.closest('button');if(b)motion21Ripple(b,e.clientX,e.clientY);},{passive:true});
+ document.addEventListener('keydown',e=>{if(e.repeat||!['Enter',' '].includes(e.key)||!(e.target instanceof HTMLButtonElement))return;const r=e.target.getBoundingClientRect();motion21Ripple(e.target,r.left+r.width/2,r.top+r.height/2);});
+ const reposition=()=>{cancelAnimationFrame(motion21ResizeFrame);motion21ResizeFrame=requestAnimationFrame(()=>motion21Menu(false));};
+ window.addEventListener('resize',reposition,{passive:true});$('nav')?.addEventListener('scroll',reposition,{passive:true});
+ if('ResizeObserver' in window&&$('nav'))new ResizeObserver(reposition).observe($('nav'));
+ document.fonts?.ready.then(reposition).catch(()=>{});
+ officeReducedMotion.addEventListener?.('change',motion21Preferences);
+}
