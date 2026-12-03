@@ -1,5 +1,5 @@
 /* v9.0 office tools. Existing registry and attachment stores remain intact. */
-const OFFICE_VERSION='9.0.16';
+const OFFICE_VERSION='9.0.18';
 const tr=(kh,en)=>t(kh,en);
 const officeKey='docregistry-office-ui-v1';
 let officeUI={compact:false,sidebar:false,font:100,autoLock:0};
