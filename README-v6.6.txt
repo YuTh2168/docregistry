@@ -1,2 +1,0 @@
-DocRegistry v6.6 — Attachments on entry form
-Update existing GitHub repository root with index.html, app.js, sw.js. Keep existing manifest and icons. Back up first. Attach multiple files while creating or editing incoming/outgoing documents, remove pending files before saving. New records and attachments are persisted together in the existing IndexedDB transaction. No change to schema, ID generation, year/month filters, viewer or backup format. Cancel discards unsaved files. Existing attachments remain.
