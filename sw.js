@@ -1,4 +1,4 @@
-const CACHE='docregistry-v9-1-7';
+const CACHE='docregistry-v9-1-8';
 const FONT_CACHE='docregistry-fonts-v1';
 const FONT_CSS='https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Kantumruy+Pro:wght@400..700&display=swap';
 const ASSETS=['./','./index.html','./app.js','./cloud.js','./office.js','./productivity.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./party-logo.png'];
